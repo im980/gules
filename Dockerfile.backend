@@ -1,0 +1,31 @@
+# Stage 1: Build the application
+FROM python:3.10-slim as builder
+
+WORKDIR /app
+
+# Install dependencies
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY ./backend /app
+
+# Stage 2: Final image
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Copy installed packages from builder
+COPY --from=builder /usr/local/lib/python3.10/site-packages /usr/local/lib/python3.10/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+
+# Copy application code
+COPY ./backend/app /app/app
+
+# Expose the port the app runs on
+EXPOSE 8000
+
+# Command to run the application
+# Note: This will run with non-root user, so network scans will fail.
+# For full functionality, the container would need to be run with --privileged or as root.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: netguard_backend
+    volumes:
+      - ./backend:/app
+      - netguard_db:/app/
+    ports:
+      - "8000:8000"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: netguard_frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: netguard_test
+    command: ["pytest", "tests/"]
+    volumes:
+      - ./backend:/app
+
+volumes:
+  netguard_db:
